@@ -34,7 +34,12 @@ All checks must pass after any change: `npx eslint .`, `npx vue-tsc --noEmit -p 
   - `fetchFolderSeparator(token)` → GET `/configuration/getFolderSeparator` (returns the path separator char); **module-level cache per token** (single fetch per page load).
 - `src/types/animeConfiguration.ts` — DTOs: `LibraryFolderDto { name: string; subFolders: LibraryFolderDto[] }`, `AnimeConfiguration`, `UpdateAnimeFolderRequest`, `UpdateAnimeConfigurationRequest`, `AnimeConfigurationResponse`.
 - `src/components/LoginPage.vue` — login form (username/password, calls `login`, stores token via auth store, emits `success`).
-- `src/components/AnimeConfigurationTable.vue` — table of anime configurations with columns: ID, Anime Name, MyAnimeList ID, File Name Template, Anime Folder Relative Path, Season Number, Auto Download Enabled, Episodes Number Offset, Creation Date, actions (Edit).
+- `src/components/AnimeConfigurationTable.vue` — accordion table of anime configurations (Windows-settings style):
+  - Compressed row columns: expand chevron, ID, Anime Name, Anime Folder Relative Path, Auto Download (renamed from "Auto Download Enabled"), Creation Date, actions (Edit pencil icon button).
+  - Clicking a row toggles an expandable details panel (second `<tr>` with `colspan`) showing: MyAnimeList ID, File Name Template, Season Number, Episodes Number Offset (rendered as a responsive grid via `details` computed).
+  - Multiple rows can be expanded simultaneously; state kept in `expandedRows: ref<Set<string | number>>` keyed by `rowKey(item)` (`animeConfigurationId ?? animeName`).
+  - Edit button uses `@click.stop` so it does not toggle expansion; row is keyboard accessible (`tabindex="0"`, Enter/Space via `onRowKeydown`, `aria-expanded`).
+  - Chevron icon rotates 90° when expanded (`.expand-icon--open`).
 - `src/components/UpdateAnimeConfigurationModal.vue` — edit modal:
   - Edits all fields except `animeConfigurationId` and `creationDateTime`.
   - Numeric-only inputs for MyAnimeList ID, Season Number, Episodes Number Offset (strip non-digits via input handlers).
@@ -66,6 +71,9 @@ All checks must pass after any change: `npx eslint .`, `npx vue-tsc --noEmit -p 
   - New folder creation: inline input under parent (parent auto-expanded), Apply/Cancel buttons for pending creations; Apply triggers API calls; Cancel discards.
   - Multiple independent pending creations → one API call each (pending entries modeled as roots with subFolders).
 - Folder cache: 5-minute TTL to avoid repeated `getLibraryFolders` calls.
+- Table accordion (latest): compressed rows show only key columns (ID, Anime Name, Anime Folder Relative Path, Auto Download, Creation Date); remaining fields (MyAnimeList ID, File Name Template, Season Number, Episodes Number Offset) live in an expandable panel toggled by clicking the row; multiple rows can be expanded at once.
+- Edit button is now an inline SVG pencil icon (2rem × 2rem flex-centered), matching the `FolderTree` icon pattern (`stroke="currentColor"`, `aria-label`, `title`, `aria-hidden`).
+- ID column no longer wraps/shrinks: `white-space: nowrap` on `th:first-child, td:first-child` (the global `overflow-wrap: anywhere` on all cells was the cause); horizontal scroll handled by `.table-wrapper { overflow-x: auto }`.
 
 ## Conventions / Notes for Future Agents
 
