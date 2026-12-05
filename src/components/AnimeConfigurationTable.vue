@@ -73,7 +73,24 @@ const columns = computed(() => [
             <td>{{ formatValue(item.episodesNumberOffset) }}</td>
             <td>{{ formatDateTime(item.creationDateTime) }}</td>
             <td>
-              <button class="edit-button" type="button" @click="emit('edit', item)">Edit</button>
+              <button
+                class="edit-button"
+                type="button"
+                aria-label="Edit"
+                title="Edit"
+                @click="emit('edit', item)"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+                  />
+                </svg>
+              </button>
             </td>
           </tr>
         </tbody>
@@ -110,6 +127,11 @@ td {
 
 th:first-child {
   border-top-left-radius: var(--radius);
+}
+
+th:first-child,
+td:first-child {
+  white-space: nowrap;
 }
 
 th:last-child {
@@ -158,9 +180,12 @@ tbody tr:last-child td {
 }
 
 .edit-button {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   color: var(--color-text);
   background: var(--color-surface-hover);
   border: 1px solid var(--color-border);
